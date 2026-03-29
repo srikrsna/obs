@@ -1,0 +1,68 @@
+version: "2"
+linters:
+  default: all
+  disable:
+    - cyclop # duplicate
+    - exhaustruct # We don't always need to exhaustively create a struct
+    - funlen # too generic, better to rely on code review
+    - gochecknoglobals # rely on code review
+    - godox # we use TODOs
+    - inamedparam # we don't need named parameters for interfaces.
+    - ireturn # we have to sometimes return interfaces
+    - lll # don't want hard limits
+    - mnd # some unnamed constants are okay
+    - nlreturn # silly rules around white space
+    - nonamedreturns # named returns are useful in some cases, and mostly not dangerous. Naked returns are
+    - paralleltest # not all tests are parallel
+    - protogetter # too many false positives
+    - revive # Too many overlapping rules
+    - tagalign # aligning is actually invalid go
+    - thelper # Too many silly false positives
+    - tparallel # not all tests are parallel
+    - varnamelen # better in code review
+    - wrapcheck # don't always need to wrap errors
+    - wsl # silly rules around white space
+    - wsl_v5 # silly rules around white space
+    - noinlineerr # silly rule to stop inline errors.
+    - tagliatelle # not relevant here
+  settings:
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+        - shadow # too many false positives for errors
+    depguard:
+      rules:
+        banned_packages:
+          list-mode: lax
+          files:
+            - $all
+          deny:
+            - pkg: github.com/calipy/core
+              desc: Cannot use core packages
+    staticcheck:
+      checks:
+        - all
+        - -ST1003
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - linters:
+          - err113
+        text: do not define dynamic errors
+      - linters:
+          - contextcheck
+        path: .*_test.go
+formatters:
+  enable:
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+  exclusions:
+    generated: lax
