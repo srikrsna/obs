@@ -6,7 +6,7 @@ import "crypto"
 // DataIntegrityProof. [crypto.Signer] is the only behavior; the remaining
 // fields are data embedded in the proof.
 //
-// Use convenience constructors in [github.com/srikrsna/obs/obs/signer] for common
+// Use convenience constructors in [github.com/srikrsna/obs/signer] for common
 // key types, or construct a Signer directly for custom [crypto.Signer]
 // implementations (HSM, KMS).
 type Signer struct {

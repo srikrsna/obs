@@ -3,7 +3,7 @@ package jsonld_test
 import (
 	"testing"
 
-	"github.com/srikrsna/obs/obs/internal/jsonld"
+	"github.com/srikrsna/obs/internal/jsonld"
 	"go.akshayshah.org/attest"
 )
 

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	obs "github.com/srikrsna/obs/obs"
+	obs "github.com/srikrsna/obs"
 	"go.akshayshah.org/attest"
 )
 

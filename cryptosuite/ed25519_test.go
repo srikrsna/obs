@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/mr-tron/base58"
-	obs "github.com/srikrsna/obs/obs"
-	"github.com/srikrsna/obs/obs/cryptosuite"
+	obs "github.com/srikrsna/obs"
+	"github.com/srikrsna/obs/cryptosuite"
 	"go.akshayshah.org/attest"
 )
 

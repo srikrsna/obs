@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	obs "github.com/srikrsna/obs/obs"
-	"github.com/srikrsna/obs/obs/cryptosuite/suitetest"
-	obimage "github.com/srikrsna/obs/obs/image"
+	obs "github.com/srikrsna/obs"
+	"github.com/srikrsna/obs/cryptosuite/suitetest"
+	obimage "github.com/srikrsna/obs/image"
 )
 
 // Example_issueAchievementCredential demonstrates issuing a minimal

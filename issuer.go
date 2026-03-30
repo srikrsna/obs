@@ -14,7 +14,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/mr-tron/base58"
 	ld "github.com/piprate/json-gold/ld"
-	"github.com/srikrsna/obs/obs/internal/jsonld"
+	"github.com/srikrsna/obs/internal/jsonld"
 )
 
 // Issuer validates, signs, and issues OB3 credentials.

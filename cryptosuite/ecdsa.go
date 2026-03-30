@@ -9,7 +9,7 @@ import (
 	"math/big"
 
 	"github.com/mr-tron/base58"
-	obs "github.com/srikrsna/obs/obs"
+	obs "github.com/srikrsna/obs"
 )
 
 // ECDSASigner returns an [obs.Signer] configured for ECDSA with the

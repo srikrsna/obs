@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/mr-tron/base58"
-	obs "github.com/srikrsna/obs/obs"
+	obs "github.com/srikrsna/obs"
 )
 
 // Ed25519Signer returns an [obs.Signer] configured for Ed25519 with the

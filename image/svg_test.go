@@ -3,7 +3,7 @@ package image_test
 import (
 	"testing"
 
-	obimage "github.com/srikrsna/obs/obs/image"
+	obimage "github.com/srikrsna/obs/image"
 	"go.akshayshah.org/attest"
 )
 

@@ -1,4 +1,4 @@
-module github.com/srikrsna/obs/obs
+module github.com/srikrsna/obs
 
 go 1.26.1
 

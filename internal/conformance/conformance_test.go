@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
-	obs "github.com/srikrsna/obs/obs"
+	obs "github.com/srikrsna/obs"
 	"go.akshayshah.org/attest"
 )
 

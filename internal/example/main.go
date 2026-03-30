@@ -14,7 +14,7 @@
 //
 // Run with:
 //
-//	go run github.com/srikrsna/obs/obs/internal/example
+//	go run github.com/srikrsna/obs/internal/example
 package main
 
 import (
@@ -29,8 +29,8 @@ import (
 	"net/http"
 	"time"
 
-	obs "github.com/srikrsna/obs/obs"
-	"github.com/srikrsna/obs/obs/cryptosuite"
+	obs "github.com/srikrsna/obs"
+	"github.com/srikrsna/obs/cryptosuite"
 )
 
 // Well-known URLs for this deployment. A verifier can fetch issuerID to learn

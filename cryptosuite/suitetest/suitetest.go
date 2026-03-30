@@ -8,8 +8,8 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 
-	obs "github.com/srikrsna/obs/obs"
-	"github.com/srikrsna/obs/obs/cryptosuite"
+	obs "github.com/srikrsna/obs"
+	"github.com/srikrsna/obs/cryptosuite"
 )
 
 // Ed25519Pair holds a matched signer and verifier for Ed25519.

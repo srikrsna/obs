@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	obs "github.com/srikrsna/obs/obs"
-	"github.com/srikrsna/obs/obs/cryptosuite/suitetest"
-	obimage "github.com/srikrsna/obs/obs/image"
+	obs "github.com/srikrsna/obs"
+	"github.com/srikrsna/obs/cryptosuite/suitetest"
+	obimage "github.com/srikrsna/obs/image"
 	"go.akshayshah.org/attest"
 )
 
