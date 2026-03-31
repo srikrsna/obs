@@ -4,6 +4,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"encoding/asn1"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"math/big"
@@ -16,14 +17,22 @@ import (
 // ecdsa-rdfc-2019 cryptosuite. Supports P-256 and P-384 keys.
 func ECDSASigner(key *ecdsa.PrivateKey, verificationMethod string) obs.Signer {
 	jwtAlg := "ES256"
+	keyType := "EcdsaSecp256r1VerificationKey2019"
 	if key.Curve == elliptic.P384() {
 		jwtAlg = "ES384"
+		keyType = "EcdsaSecp384r1VerificationKey2019"
+	}
+	var publicKeyMultibase string
+	if ecdhKey, err := key.PublicKey.ECDH(); err == nil {
+		publicKeyMultibase = "u" + base64.RawURLEncoding.EncodeToString(ecdhKey.Bytes())
 	}
 	return obs.Signer{
 		Key:                key,
 		Cryptosuite:        "ecdsa-rdfc-2019",
 		VerificationMethod: verificationMethod,
 		JWTAlgorithm:       jwtAlg,
+		KeyType:            keyType,
+		PublicKeyMultibase: publicKeyMultibase,
 	}
 }
 

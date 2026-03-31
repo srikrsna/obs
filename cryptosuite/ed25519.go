@@ -4,6 +4,7 @@ package cryptosuite
 
 import (
 	"crypto/ed25519"
+	"encoding/base64"
 	"errors"
 	"fmt"
 
@@ -14,11 +15,14 @@ import (
 // Ed25519Signer returns an [obs.Signer] configured for Ed25519 with the
 // eddsa-rdfc-2022 cryptosuite.
 func Ed25519Signer(key ed25519.PrivateKey, verificationMethod string) obs.Signer {
+	pub, _ := key.Public().(ed25519.PublicKey)
 	return obs.Signer{
 		Key:                key,
 		Cryptosuite:        "eddsa-rdfc-2022",
 		VerificationMethod: verificationMethod,
 		JWTAlgorithm:       "EdDSA",
+		KeyType:            "Ed25519VerificationKey2020",
+		PublicKeyMultibase: "u" + base64.RawURLEncoding.EncodeToString(pub),
 	}
 }
 

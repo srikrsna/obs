@@ -19,7 +19,7 @@ import (
 
 // Issuer validates, signs, and issues OB3 credentials.
 type Issuer struct {
-	profileParts []Profile
+	profileParts []Document
 	signer       Signer
 }
 
@@ -29,11 +29,11 @@ type Issuer struct {
 // At minimum, pass a [*BaseProfile] with a non-empty ID.
 //
 // To extend the issuer profile with custom fields, pass additional
-// [Profile] values as extensions:
+// [Document] values as extensions:
 //
 //	obs.NewIssuer(&obs.BaseProfile{ID: "...", Type: []string{"Profile"}}, signer, &myExt)
-func NewIssuer(profile Profile, signer Signer, extensions ...Profile) *Issuer {
-	parts := make([]Profile, 0, 1+len(extensions))
+func NewIssuer(profile Document, signer Signer, extensions ...Document) *Issuer {
+	parts := make([]Document, 0, 1+len(extensions))
 	parts = append(parts, profile)
 	parts = append(parts, extensions...)
 	return &Issuer{profileParts: parts, signer: signer}
@@ -44,13 +44,13 @@ func NewIssuer(profile Profile, signer Signer, extensions ...Profile) *Issuer {
 // The issuer injects @context, type, and issuer into the merged document
 // before signing. Returns a ValidationError if no parts are provided or any
 // part's Validate function returns an error.
-func (i *Issuer) Issue(ctx context.Context, parts ...Credential) (SignedCredential, error) {
+func (i *Issuer) Issue(ctx context.Context, parts ...Document) (SignedCredential, error) {
 	if len(parts) == 0 {
 		return SignedCredential{}, &ValidationError{Field: "parts", Reason: "at least one credential part required"}
 	}
 
 	// Collect descriptors in part order.
-	descs := make([]CredentialDescriptor, len(parts))
+	descs := make([]Descriptor, len(parts))
 	for idx, p := range parts {
 		descs[idx] = p.Descriptor()
 	}
@@ -91,7 +91,7 @@ func (i *Issuer) Issue(ctx context.Context, parts ...Credential) (SignedCredenti
 	// Inject envelope fields. These always overwrite whatever parts serialized.
 	// The JSON-LD processor (json-gold) requires @context and type arrays to be
 	// []any, not []string, to avoid "invalid local context" errors.
-	ctxStrings := unionStrings(descs, func(d CredentialDescriptor) []string { return d.Contexts })
+	ctxStrings := unionStrings(descs, func(d Descriptor) []string { return d.Contexts })
 	ctxAny := make([]any, len(ctxStrings))
 	for idx, s := range ctxStrings {
 		ctxAny[idx] = s
@@ -100,7 +100,7 @@ func (i *Issuer) Issue(ctx context.Context, parts ...Credential) (SignedCredenti
 
 	typeStrings := append(
 		[]string{"VerifiableCredential"},
-		unionStrings(descs, func(d CredentialDescriptor) []string { return d.Types })...,
+		unionStrings(descs, func(d Descriptor) []string { return d.Types })...,
 	)
 	typeAny := make([]any, len(typeStrings))
 	for idx, s := range typeStrings {
@@ -109,7 +109,7 @@ func (i *Issuer) Issue(ctx context.Context, parts ...Credential) (SignedCredenti
 	merged["type"] = typeAny
 
 	// Merge the issuer profile parts and inject the result as the issuer field.
-	profileMap, err := i.mergeProfile()
+	profileMap, err := i.mergeDocument()
 	if err != nil {
 		return SignedCredential{}, err
 	}
@@ -135,12 +135,61 @@ func (i *Issuer) Issue(ctx context.Context, parts ...Credential) (SignedCredenti
 	return SignedCredential{doc: merged, signer: i.signer}, nil
 }
 
-// mergeProfile merges all profile parts left-to-right into a single
-// map[string]any, validates each part, and injects the unioned type list.
-func (i *Issuer) mergeProfile() (map[string]any, error) {
-	descs := make([]ProfileDescriptor, len(i.profileParts))
+// MarshalJSON implements [json.Marshaler]. It returns the merged issuer profile
+// as a JSON-LD document with the standard OB3 context URLs, any additional
+// contexts declared by profile parts via [Descriptor.Contexts], and a
+// verificationMethod derived from the signer's key material.
+func (i *Issuer) MarshalJSON() ([]byte, error) {
+	profileMap, err := i.mergeDocument()
+	if err != nil {
+		return nil, err
+	}
+
+	descs := make([]Descriptor, len(i.profileParts))
 	for idx, p := range i.profileParts {
-		descs[idx] = p.ProfileDescriptor()
+		descs[idx] = p.Descriptor()
+	}
+
+	baseContexts := []string{ContextCredentialsV2, ContextOB3}
+	extContexts := unionStrings(descs, func(d Descriptor) []string { return d.Contexts })
+
+	seen := make(map[string]bool)
+	var allContexts []any
+	for _, c := range baseContexts {
+		if !seen[c] {
+			seen[c] = true
+			allContexts = append(allContexts, c)
+		}
+	}
+	for _, c := range extContexts {
+		if !seen[c] {
+			seen[c] = true
+			allContexts = append(allContexts, c)
+		}
+	}
+	profileMap["@context"] = allContexts
+
+	if i.signer.KeyType != "" && i.signer.PublicKeyMultibase != "" {
+		controller, _ := profileMap["id"].(string)
+		profileMap["verificationMethod"] = []any{
+			map[string]any{
+				"id":                 i.signer.VerificationMethod,
+				"type":               i.signer.KeyType,
+				"controller":         controller,
+				"publicKeyMultibase": i.signer.PublicKeyMultibase,
+			},
+		}
+	}
+
+	return json.Marshal(profileMap)
+}
+
+// mergeDocument merges all profile parts left-to-right into a single
+// map[string]any, validates each part, and injects the unioned type list.
+func (i *Issuer) mergeDocument() (map[string]any, error) {
+	descs := make([]Descriptor, len(i.profileParts))
+	for idx, p := range i.profileParts {
+		descs[idx] = p.Descriptor()
 	}
 
 	for _, d := range descs {
@@ -165,7 +214,7 @@ func (i *Issuer) mergeProfile() (map[string]any, error) {
 	}
 
 	// Override the type field with the unioned, deduplicated list from descriptors.
-	typeStrings := unionStrings(descs, func(d ProfileDescriptor) []string { return d.Types })
+	typeStrings := unionStrings(descs, func(d Descriptor) []string { return d.Types })
 	typeAny := make([]any, len(typeStrings))
 	for idx, s := range typeStrings {
 		typeAny[idx] = s

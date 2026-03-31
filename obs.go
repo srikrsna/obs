@@ -93,8 +93,8 @@ type AchievementCredential struct {
 
 // Descriptor implements Credential. It declares the OB3 contexts and types
 // required by an AchievementCredential and validates required fields.
-func (c *AchievementCredential) Descriptor() CredentialDescriptor {
-	return CredentialDescriptor{
+func (c *AchievementCredential) Descriptor() Descriptor {
+	return Descriptor{
 		Contexts: []string{ContextCredentialsV2, ContextOB3},
 		Types:    []string{"AchievementCredential"},
 		Validate: func() error {
@@ -118,8 +118,8 @@ type OpenBadgeCredential AchievementCredential
 
 // Descriptor implements Credential. Same fields and validation as
 // AchievementCredential; the only difference is the type string.
-func (c *OpenBadgeCredential) Descriptor() CredentialDescriptor {
-	return CredentialDescriptor{
+func (c *OpenBadgeCredential) Descriptor() Descriptor {
+	return Descriptor{
 		Contexts: []string{ContextCredentialsV2, ContextOB3},
 		Types:    []string{"OpenBadgeCredential"},
 		Validate: func() error {
@@ -149,8 +149,8 @@ type EndorsementCredential struct {
 
 // Descriptor implements Credential. It declares the OB3 contexts and types
 // required by an EndorsementCredential and validates required fields.
-func (c *EndorsementCredential) Descriptor() CredentialDescriptor {
-	return CredentialDescriptor{
+func (c *EndorsementCredential) Descriptor() Descriptor {
+	return Descriptor{
 		Contexts: []string{ContextCredentialsV2, ContextOB3},
 		Types:    []string{"EndorsementCredential"},
 		Validate: func() error {
@@ -341,15 +341,17 @@ func (p *ProfileOrURI) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// CredentialDescriptor describes everything a credential part contributes to
-// the merged signed credential. Returned by Credential.Descriptor.
-type CredentialDescriptor struct {
+// Descriptor describes what a JSON-LD part contributes to a merged document.
+// Both [Credential] and [Profile] implementations return a Descriptor.
+type Descriptor struct {
 	// Contexts are the JSON-LD context URLs this part requires. The issuer
 	// unions them across all parts, deduplicating while preserving order.
 	Contexts []string
 
-	// Types are the OB3 type strings this part adds (e.g. "AchievementCredential").
-	// Do not include "VerifiableCredential" — the issuer prepends it.
+	// Types are the JSON-LD type strings this part adds
+	// (e.g. "AchievementCredential", "Profile").
+	// For credentials, do not include "VerifiableCredential" — the issuer
+	// prepends it automatically.
 	Types []string
 
 	// ContextDocs maps context URL → raw JSON-LD document for any contexts
@@ -358,42 +360,24 @@ type CredentialDescriptor struct {
 	// Nil means all contexts in Contexts are already bundled.
 	ContextDocs map[string][]byte
 
-	// Validate is called before signing. Return a *ValidationError for field
-	// violations. Nil means this part requires no validation.
+	// Validate is called before signing or marshaling. Return a
+	// *ValidationError for field violations. Nil means this part requires
+	// no validation.
 	Validate func() error
 }
 
-// Credential is implemented by any type that can be composed into a signed
-// OB3 credential via Issuer.Issue. The issuer calls Descriptor() once per
-// part, in the order the parts are passed to Issue.
-type Credential interface {
-	Descriptor() CredentialDescriptor
+// Document is implemented by any type that contributes fields to a merged
+// JSON-LD document. Credential documents are passed to [Issuer.Issue]; profile
+// documents are passed to [NewIssuer]. The issuer calls Descriptor() once per
+// document, in the order the documents are provided.
+type Document interface {
+	Descriptor() Descriptor
 }
 
-// ProfileDescriptor describes what a Profile contributes to the merged
-// issuer profile. Returned by Profile.ProfileDescriptor.
-type ProfileDescriptor struct {
-	// Types are the JSON-LD type strings this part adds (e.g. "Profile").
-	// The issuer unions them across all parts, deduplicating while preserving order.
-	Types []string
-
-	// Validate is called before signing. Return a *ValidationError for field
-	// violations. Nil means this part requires no validation.
-	Validate func() error
-}
-
-// Profile is implemented by any type that contributes fields to an issuer
-// profile. Pass one or more parts to NewIssuer; parts are merged left-to-right,
-// with later parts overwriting earlier ones for the same JSON key.
-// [BaseProfile] implements Profile.
-type Profile interface {
-	ProfileDescriptor() ProfileDescriptor
-}
-
-// ProfileDescriptor implements [Profile]. It contributes the profile's own
-// Type field and validates that ID is present.
-func (p *BaseProfile) ProfileDescriptor() ProfileDescriptor {
-	return ProfileDescriptor{
+// Descriptor implements [Document]. It contributes the profile's own Type
+// field and validates that ID is present.
+func (p *BaseProfile) Descriptor() Descriptor {
+	return Descriptor{
 		Types: p.Type,
 		Validate: func() error {
 			if p.ID == "" {

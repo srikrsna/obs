@@ -28,6 +28,17 @@ type Signer struct {
 	// must be registered with [github.com/golang-jwt/jwt/v5.GetSigningMethod].
 	// Leave empty if JWT-VC output is not needed.
 	JWTAlgorithm string
+
+	// KeyType is the JSON-LD verification key type string
+	// (e.g. "Ed25519VerificationKey2020", "EcdsaSecp256r1VerificationKey2019").
+	// Used by [Issuer.MarshalJSON] to build the verificationMethod object in
+	// the issuer profile. Leave empty to omit the key from the profile.
+	KeyType string
+
+	// PublicKeyMultibase is the multibase-encoded public key
+	// (e.g. "u" + base64url for Ed25519). Used together with KeyType by
+	// [Issuer.MarshalJSON] to embed the verification key in the issuer profile.
+	PublicKeyMultibase string
 }
 
 // Proof holds a DataIntegrityProof attached to a signed OB3 credential.

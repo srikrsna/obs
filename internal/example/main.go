@@ -60,7 +60,7 @@ const customContextDoc = `{
 // ── Extension type ─────────────────────────────────────────────────────────
 
 // CourseExtension is a credential part that contributes course-specific
-// extension fields to a credential. It implements obs.Credential, carrying its
+// extension fields to a credential. It implements obs.Document, carrying its
 // own JSON-LD context document so no issuer-level setup is required.
 //
 // The unexported fields (ctxURL, ctxDoc) are not marshaled by json.Marshal —
@@ -83,15 +83,37 @@ type CourseExtension struct {
 	Grade string `json:"ext:grade,omitempty"`
 }
 
-// Descriptor implements obs.Credential. It declares the custom context URL
+// Descriptor implements obs.Document. It declares the custom context URL
 // and provides the raw context document so the issuer's bundled loader can
 // resolve it during URDNA2015 canonicalization without making network calls.
-func (e *CourseExtension) Descriptor() obs.CredentialDescriptor {
-	return obs.CredentialDescriptor{
+func (e *CourseExtension) Descriptor() obs.Descriptor {
+	return obs.Descriptor{
 		Contexts: []string{customCtxURL},
 		ContextDocs: map[string][]byte{
 			customCtxURL: []byte(customContextDoc),
 		},
+	}
+}
+
+// ── Profile extension ─────────────────────────────────────────────────────────
+
+// UniversityExtension extends the base issuer profile with institution-specific
+// fields. It implements obs.Document so it can be passed to obs.NewIssuer.
+// The ext: fields are defined by the same custom JSON-LD context used for
+// credential extensions, so a single context document covers both.
+type UniversityExtension struct {
+	// ext:department is the organizational unit within the university.
+	Department string `json:"ext:department,omitempty"`
+
+	// ext:campus identifies the physical campus location.
+	Campus string `json:"ext:campus,omitempty"`
+}
+
+// Descriptor implements obs.Document. It declares the custom context URL
+// so the ext: prefix resolves when the issuer profile is served as JSON-LD.
+func (e *UniversityExtension) Descriptor() obs.Descriptor {
+	return obs.Descriptor{
+		Contexts: []string{customCtxURL},
 	}
 }
 
@@ -154,9 +176,18 @@ func main() {
 		Email:       "registrar@state.edu",
 	}
 
-	// NewIssuer requires no options — custom context documents are carried by
-	// the CourseExtension part itself via ContextDocs in its Descriptor.
-	issuer := obs.NewIssuer(&issuerProfile, issuerSigner)
+	// UniversityExtension adds institution-specific ext: fields to the profile.
+	// When the issuer is marshaled as JSON (for the profile endpoint), these
+	// fields appear alongside the standard OB3 profile fields.
+	universityExt := &UniversityExtension{
+		Department: "Office of the Registrar",
+		Campus:     "Main Campus",
+	}
+
+	// NewIssuer accepts optional profile extensions after the signer. Custom
+	// context documents for credentials are carried by the CourseExtension
+	// part itself via ContextDocs in its Descriptor.
+	issuer := obs.NewIssuer(&issuerProfile, issuerSigner, universityExt)
 
 	// ── Course credential ─────────────────────────────────────────────────────
 
@@ -302,7 +333,10 @@ func main() {
 
 	// ── HTTP server ───────────────────────────────────────────────────────────
 
-	issuerProfileJSON, _ := json.MarshalIndent(issuerProfile, "", "  ") //nolint:errchkjson // Profile is a well-typed struct with no un-marshalable fields.
+	issuerProfileJSON, err := json.MarshalIndent(issuer, "", "  ")
+	if err != nil {
+		log.Fatalf("marshaling issuer profile: %v", err)
+	}
 	keyDoc := keyDocument(pub)
 
 	mux := http.NewServeMux()

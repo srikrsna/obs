@@ -323,8 +323,8 @@ type customContextPart struct {
 	ctxDoc     []byte
 }
 
-func (e *customContextPart) Descriptor() obs.CredentialDescriptor {
-	return obs.CredentialDescriptor{
+func (e *customContextPart) Descriptor() obs.Descriptor {
+	return obs.Descriptor{
 		Contexts:    []string{e.ctxURL},
 		ContextDocs: map[string][]byte{e.ctxURL: e.ctxDoc},
 	}
@@ -509,8 +509,8 @@ type orgProfileExt struct {
 	Campus     string `json:"ext:campus,omitempty"`
 }
 
-func (o *orgProfileExt) ProfileDescriptor() obs.ProfileDescriptor {
-	return obs.ProfileDescriptor{}
+func (o *orgProfileExt) Descriptor() obs.Descriptor {
+	return obs.Descriptor{}
 }
 
 // Example_issuerProfileExtension demonstrates extending the issuer profile

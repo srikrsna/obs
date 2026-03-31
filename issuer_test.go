@@ -39,8 +39,20 @@ type profileExtPart struct {
 	Department string `json:"ext:department,omitempty"`
 }
 
-func (p *profileExtPart) ProfileDescriptor() obs.ProfileDescriptor {
-	return obs.ProfileDescriptor{}
+func (p *profileExtPart) Descriptor() obs.Descriptor {
+	return obs.Descriptor{}
+}
+
+// profileExtPartWithContext is like profileExtPart but declares a custom context URL.
+type profileExtPartWithContext struct {
+	Department string `json:"ext:department,omitempty"`
+	ctxURL     string
+}
+
+func (p *profileExtPartWithContext) Descriptor() obs.Descriptor {
+	return obs.Descriptor{
+		Contexts: []string{p.ctxURL},
+	}
 }
 
 // extPart is a test helper that contributes arbitrary extension fields as a
@@ -51,8 +63,8 @@ type extPart struct {
 	ctxDoc     []byte
 }
 
-func (e *extPart) Descriptor() obs.CredentialDescriptor {
-	return obs.CredentialDescriptor{
+func (e *extPart) Descriptor() obs.Descriptor {
+	return obs.Descriptor{
 		Contexts:    []string{e.ctxURL},
 		ContextDocs: map[string][]byte{e.ctxURL: e.ctxDoc},
 	}
@@ -180,6 +192,114 @@ func TestIssuerProfileMissingIDErrors(t *testing.T) {
 
 	var ve *obs.ValidationError
 	attest.True(t, errors.As(err, &ve), attest.Sprintf("expected *ValidationError, got %T: %v", err, err))
+}
+
+func TestIssuerMarshalJSON(t *testing.T) {
+	t.Parallel()
+
+	pair := suitetest.NewEd25519Pair("https://example.edu/keys/1")
+	issuer := obs.NewIssuer(&obs.BaseProfile{
+		ID:   "https://example.edu/issuers/1",
+		Type: []string{"Profile"},
+		Name: "Example University",
+	}, pair.Signer)
+
+	data, err := json.Marshal(issuer)
+	attest.Ok(t, err)
+
+	var got map[string]any
+	attest.Ok(t, json.Unmarshal(data, &got))
+
+	// @context includes the standard OB3 URLs.
+	ctxs := got["@context"].([]any) //nolint:forcetypeassert // test
+	attest.Equal(t, ctxs[0], obs.ContextCredentialsV2, attest.Continue())
+	attest.Equal(t, ctxs[1], obs.ContextOB3, attest.Continue())
+
+	// Standard profile fields are present.
+	attest.Equal(t, got["id"], "https://example.edu/issuers/1", attest.Continue())
+	attest.Equal(t, got["name"], "Example University", attest.Continue())
+
+	// verificationMethod is present with key material from the signer.
+	vms := got["verificationMethod"].([]any) //nolint:forcetypeassert // test
+	attest.Equal(t, len(vms), 1)
+	vm := vms[0].(map[string]any) //nolint:forcetypeassert // test
+	attest.Equal(t, vm["id"], "https://example.edu/keys/1", attest.Continue())
+	attest.Equal(t, vm["type"], "Ed25519VerificationKey2020", attest.Continue())
+	attest.Equal(t, vm["controller"], "https://example.edu/issuers/1", attest.Continue())
+	attest.NotZero(t, vm["publicKeyMultibase"], attest.Continue())
+}
+
+func TestIssuerMarshalJSONWithExtension(t *testing.T) {
+	t.Parallel()
+
+	customCtxURL := "https://example.edu/contexts/v1"
+
+	pair := suitetest.NewEd25519Pair("https://example.edu/keys/1")
+	ext := &profileExtPartWithContext{
+		Department: "Engineering",
+		ctxURL:     customCtxURL,
+	}
+	issuer := obs.NewIssuer(
+		&obs.BaseProfile{
+			ID:   "https://example.edu/issuers/1",
+			Type: []string{"Profile"},
+			Name: "Example University",
+		},
+		pair.Signer,
+		ext,
+	)
+
+	data, err := json.Marshal(issuer)
+	attest.Ok(t, err)
+
+	var got map[string]any
+	attest.Ok(t, json.Unmarshal(data, &got))
+
+	// Extension field is merged.
+	attest.Equal(t, got["ext:department"], "Engineering", attest.Continue())
+
+	// Extension context URL appears in @context.
+	ctxs := got["@context"].([]any) //nolint:forcetypeassert // test
+	found := false
+	for _, c := range ctxs {
+		if c == customCtxURL {
+			found = true
+		}
+	}
+	attest.True(t, found, attest.Sprint("expected extension context URL in @context"))
+}
+
+func TestIssuerMarshalJSONMissingIDErrors(t *testing.T) {
+	t.Parallel()
+
+	pair := suitetest.NewEd25519Pair("https://example.edu/keys/1")
+	issuer := obs.NewIssuer(&obs.BaseProfile{
+		Type: []string{"Profile"},
+	}, pair.Signer)
+
+	_, err := json.Marshal(issuer)
+	attest.Error(t, err)
+}
+
+func TestIssuerMarshalJSONECDSA(t *testing.T) {
+	t.Parallel()
+
+	pair := suitetest.NewECDSAP256Pair("https://example.edu/keys/ecdsa-1")
+	issuer := obs.NewIssuer(&obs.BaseProfile{
+		ID:   "https://example.edu/issuers/1",
+		Type: []string{"Profile"},
+	}, pair.Signer)
+
+	data, err := json.Marshal(issuer)
+	attest.Ok(t, err)
+
+	var got map[string]any
+	attest.Ok(t, json.Unmarshal(data, &got))
+
+	vms := got["verificationMethod"].([]any) //nolint:forcetypeassert // test
+	vm := vms[0].(map[string]any)            //nolint:forcetypeassert // test
+	attest.Equal(t, vm["type"], "EcdsaSecp256r1VerificationKey2019", attest.Continue())
+	attest.NotZero(t, vm["publicKeyMultibase"], attest.Continue())
 }
 
 func TestIssuerMergesExtensionPart(t *testing.T) {
