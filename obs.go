@@ -313,6 +313,40 @@ type CredentialStatus struct {
 	Type string `json:"type"`
 }
 
+// RevokedCredential represents an entry in a 1EdTechRevocationList.
+type RevokedCredential struct {
+	ID               string `json:"id"`
+	Revoked          *bool  `json:"revoked,omitempty"`
+	RevocationReason string `json:"revocationReason,omitempty"`
+}
+
+// OneEdTechRevocationList is a status method for managing and verifying the
+// revocation of credentials. It can be issued as its own Verifiable Credential.
+type OneEdTechRevocationList struct {
+	ID                string              `json:"id"`
+	Type              []string            `json:"type"`
+	Issuer            string              `json:"issuer"`
+	RevokedCredential []RevokedCredential `json:"revokedCredential"`
+}
+
+// Descriptor implements [Document]. It contributes the types and validation
+// required by a 1EdTechRevocationList.
+func (l *OneEdTechRevocationList) Descriptor() Descriptor {
+	return Descriptor{
+		Contexts: []string{ContextCredentialsV2, ContextOB3},
+		Types:    []string{"1EdTechRevocationList"},
+		Validate: func() error {
+			if l.ID == "" {
+				return &ValidationError{Field: "id", Reason: "required"}
+			}
+			if l.Issuer == "" {
+				return &ValidationError{Field: "issuer", Reason: "required"}
+			}
+			return nil
+		},
+	}
+}
+
 // ProfileOrURI holds either a full BaseProfile object or a URI string.
 // OB3 allows the issuer field to be either form.
 type ProfileOrURI struct {

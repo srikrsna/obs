@@ -79,3 +79,38 @@ func TestEndorsementCredentialMarshal(t *testing.T) {
 	attest.Equal(t, got["name"], "Endorsement of Teamwork", attest.Continue())
 	attest.Equal(t, got["id"], "https://example.edu/endorsements/1", attest.Continue())
 }
+
+func TestOneEdTechRevocationListMarshal(t *testing.T) {
+	revoked := true
+	l := obs.OneEdTechRevocationList{
+		ID:     "https://example.edu/revocations/24",
+		Type:   []string{"1EdTechRevocationList"},
+		Issuer: "https://example.edu/issuers/14",
+		RevokedCredential: []obs.RevokedCredential{
+			{
+				ID:               "https://example.edu/credentials/3732",
+				Revoked:          &revoked,
+				RevocationReason: "Credential issued in error",
+			},
+		},
+	}
+	data, err := json.Marshal(l)
+	attest.Ok(t, err)
+
+	var got map[string]any
+	attest.Ok(t, json.Unmarshal(data, &got))
+
+	attest.Equal(t, got["id"], "https://example.edu/revocations/24", attest.Continue())
+	attest.Equal[any](t, got["type"], []any{"1EdTechRevocationList"}, attest.Continue())
+	attest.Equal(t, got["issuer"], "https://example.edu/issuers/14", attest.Continue())
+
+	revokedList, ok := got["revokedCredential"].([]any)
+	attest.True(t, ok, attest.Continue())
+	attest.Equal(t, len(revokedList), 1, attest.Continue())
+
+	entry, ok := revokedList[0].(map[string]any)
+	attest.True(t, ok, attest.Continue())
+	attest.Equal(t, entry["id"], "https://example.edu/credentials/3732", attest.Continue())
+	attest.Equal(t, entry["revoked"], true, attest.Continue())
+	attest.Equal(t, entry["revocationReason"], "Credential issued in error", attest.Continue())
+}
