@@ -220,7 +220,7 @@ func main() {
 				FieldOfStudy:    "Computer Science",
 				Tag:             []string{"distributed-systems", "consensus", "graduate"},
 				Version:         "2024",
-				Criteria: obs.Criteria{
+				Criteria: &obs.Criteria{
 					Narrative: "Complete all coursework, pass the final exam (≥70%), and submit a working distributed system project.",
 					ID:        base + "/achievements/cs401-2024/criteria",
 				},

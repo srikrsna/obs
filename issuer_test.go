@@ -25,7 +25,7 @@ func testAchievementCredential() *obs.AchievementCredential {
 				ID:   "https://example.edu/achievements/1",
 				Type: []string{"Achievement"},
 				Name: "Test Achievement",
-				Criteria: obs.Criteria{
+				Criteria: &obs.Criteria{
 					Narrative: "Complete the test.",
 				},
 			},

@@ -38,7 +38,7 @@ func Example_issueAchievementCredential() {
 				ID:   "https://example.edu/achievements/teamwork",
 				Type: []string{"Achievement"},
 				Name: "Teamwork",
-				Criteria: obs.Criteria{
+				Criteria: &obs.Criteria{
 					Narrative: "Demonstrated outstanding collaborative skills.",
 				},
 			},
@@ -129,7 +129,7 @@ func Example_issueWithECDSAP256() {
 				ID:   "https://example.edu/achievements/leadership",
 				Type: []string{"Achievement"},
 				Name: "Leadership",
-				Criteria: obs.Criteria{
+				Criteria: &obs.Criteria{
 					Narrative: "Led a team to deliver a successful project.",
 				},
 			},
@@ -174,7 +174,7 @@ func Example_jwtVC() {
 				ID:       "https://example.edu/achievements/1",
 				Type:     []string{"Achievement"},
 				Name:     "Innovation Award",
-				Criteria: obs.Criteria{Narrative: "Demonstrated innovative thinking."},
+				Criteria: &obs.Criteria{Narrative: "Demonstrated innovative thinking."},
 			},
 		},
 	}
@@ -214,7 +214,7 @@ func Example_bakePNG() {
 				ID:       "https://example.edu/achievements/1",
 				Type:     []string{"Achievement"},
 				Name:     "Badge",
-				Criteria: obs.Criteria{Narrative: "Completed the course."},
+				Criteria: &obs.Criteria{Narrative: "Completed the course."},
 			},
 		},
 	}
@@ -276,7 +276,7 @@ func Example_bakeSVG() {
 				ID:       "https://example.edu/achievements/1",
 				Type:     []string{"Achievement"},
 				Name:     "Badge",
-				Criteria: obs.Criteria{Narrative: "Completed the course."},
+				Criteria: &obs.Criteria{Narrative: "Completed the course."},
 			},
 		},
 	}
@@ -361,7 +361,7 @@ func Example_extraContext() {
 				ID:       "https://example.edu/achievements/1",
 				Type:     []string{"Achievement"},
 				Name:     "Advanced Go",
-				Criteria: obs.Criteria{Narrative: "Passed advanced Go assessment."},
+				Criteria: &obs.Criteria{Narrative: "Passed advanced Go assessment."},
 			},
 		},
 	}
@@ -415,7 +415,7 @@ func Example_achievementWithEvidence() {
 				Type:        []string{"Achievement"},
 				Name:        "Capstone Project",
 				Description: "Designed and implemented a full-stack application.",
-				Criteria:    obs.Criteria{Narrative: "Complete and present a capstone project."},
+				Criteria:    &obs.Criteria{Narrative: "Complete and present a capstone project."},
 			},
 		},
 		Evidence: []obs.Evidence{
@@ -473,7 +473,7 @@ func Example_proofFields() {
 				ID:       "https://example.edu/achievements/1",
 				Type:     []string{"Achievement"},
 				Name:     "Achievement",
-				Criteria: obs.Criteria{Narrative: "Demonstrate proficiency."},
+				Criteria: &obs.Criteria{Narrative: "Demonstrate proficiency."},
 			},
 		},
 	}
@@ -539,7 +539,7 @@ func Example_issuerProfileExtension() {
 				ID:       "https://example.edu/achievements/1",
 				Type:     []string{"Achievement"},
 				Name:     "Go Fundamentals",
-				Criteria: obs.Criteria{Narrative: "Complete the Go fundamentals course."},
+				Criteria: &obs.Criteria{Narrative: "Complete the Go fundamentals course."},
 			},
 		},
 	}

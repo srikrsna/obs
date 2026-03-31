@@ -175,7 +175,7 @@ type Achievement struct {
 	Name              string              `json:"name"`
 	Description       string              `json:"description,omitempty"`
 	Image             *Image              `json:"image,omitempty"`
-	Criteria          Criteria            `json:"criteria"`
+	Criteria          *Criteria           `json:"criteria,omitempty"`
 	Alignment         []Alignment         `json:"alignment,omitempty"`
 	AchievementType   string              `json:"achievementType,omitempty"`
 	Creator           *BaseProfile        `json:"creator,omitempty"`

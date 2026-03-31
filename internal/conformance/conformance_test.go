@@ -59,7 +59,7 @@ func TestAchievementCredentialMatchesSchema(t *testing.T) {
 				Type:        []string{"Achievement"},
 				Name:        "Teamwork",
 				Description: "This badge recognizes the development of the capacity to collaborate within a group environment.",
-				Criteria:    obs.Criteria{Narrative: "Team members must complete..."},
+				Criteria:    &obs.Criteria{Narrative: "Team members must complete..."},
 			},
 		},
 	}

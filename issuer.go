@@ -393,9 +393,9 @@ func (s SignedCredential) JWTVC() (string, error) {
 	return token, nil
 }
 
-// JSONLD returns the credential serialized as indented JSON-LD.
+// JSONLD returns the credential serialized as JSON-LD.
 func (s SignedCredential) JSONLD() ([]byte, error) {
-	data, err := json.MarshalIndent(s.doc, "", "  ")
+	data, err := json.Marshal(s.doc)
 	if err != nil {
 		return nil, &SerializationError{Format: "json-ld", Cause: err}
 	}

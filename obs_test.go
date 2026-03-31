@@ -20,7 +20,7 @@ func TestAchievementCredentialMarshal(t *testing.T) {
 				ID:   "https://example.edu/achievements/21st-century-skills/teamwork",
 				Type: []string{"Achievement"},
 				Name: "Teamwork",
-				Criteria: obs.Criteria{
+				Criteria: &obs.Criteria{
 					Narrative: "Team members must complete...",
 				},
 			},
@@ -45,7 +45,7 @@ func TestAchievementCredentialRoundTrip(t *testing.T) {
 			Achievement: obs.Achievement{
 				Type:     []string{"Achievement"},
 				Name:     "Test",
-				Criteria: obs.Criteria{Narrative: "Pass"},
+				Criteria: &obs.Criteria{Narrative: "Pass"},
 			},
 		},
 	}
